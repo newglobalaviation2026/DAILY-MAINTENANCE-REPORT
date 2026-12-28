@@ -134,7 +134,7 @@ document.addEventListener('click',event=>{
 <aside class="side"><div class="panel"><div class="panelhead"><h2>Report summary</h2></div><div class="pad"><dl><dt>Registration</dt><dd id="sumReg">—</dd><dt>Report date</dt><dd id="sumDate">—</dd><dt>Engineer</dt><dd id="sumEngineer">—</dd><dt>Aircraft status</dt><dd id="sumStatus">—</dd><dt>Activity photos</dt><dd id="sumPhotos">0 / 4</dd></dl><div class="actions"><button class="button primary" id="save" type="submit">Save Report</button><button class="button" id="preview" type="button">Preview / Print</button><button class="button" id="cancel" type="button">Cancel</button></div><p style="font-size:11px;margin-top:12px">Required fields are marked with an asterisk.</p></div></div></aside>
 </form>
 </section>
-<footer class="footer">Global Aviation · Daily Maintenance Report · V2.3</footer>
+<footer class="footer">Global Aviation · Daily Maintenance Report · V2.3.1</footer>
 </main>
 <dialog id="detail"><div class="modal-bar"><div><b>Maintenance report</b><p id="modalSubtitle" style="font-size:11px"></p><p id="signStatus" style="font-size:11px"></p></div><div class="actions"><button class="button" id="detailEdit">Edit</button><button class="button" id="detailDuplicate">Duplicate</button><button class="button danger" id="detailDelete">Delete</button><button class="button gold" id="signReport" hidden>Sign my report</button><button class="button" id="print">Print / Save PDF</button><button class="button primary" id="downloadPdf" disabled>Download PDF</button><button class="button" id="closeDetail" aria-label="Close preview">✕</button></div></div><div class="preview-area" id="previewArea"></div></dialog>
 <div id="printRoot" class="print-only"></div><div class="toast" id="toast" hidden role="status"></div>
@@ -253,15 +253,16 @@ function dmrExportPdf(r,signoff,logo){
     table('AIRCRAFT & REPORT INFORMATION',[['Date',dateText(r.reportDate)],['Registration',r.registration],['Aircraft category',r.category],['Aircraft type',r.aircraftType],['Aircraft serial no.',r.serial],['Location / station',r.location],['Engineer',r.engineer],['License no.',r.license]]);
     table('AIRCRAFT HOURS & STATUS',[['Flight time today',r.dailyHours+' h:min'],['Airframe total time',r.totalHours+' h:min'],['Total cycles / landings',r.cycles],['Aircraft status',r.status],['Engine 1 S/N',r.engine1],['Engine 2 S/N',r.engine2]]);
     paragraph('WORK PERFORMED TODAY',r.activity);paragraph('FINDINGS / OPEN DEFECTS',r.defects);paragraph('FOLLOW-UP / NEXT ACTION',r.followup);
-    const pw=(R-M-12)/2,ph=153;
+    const signLines=lines(r.engineer,R-M-12,13,true),sh=18+(signature?96:0)+signLines.length*17+15;
+    const pw=(R-M-12)/2,ph=142;
     for(let k=0;k<4;k+=2){
       let caps=[0,1].map(j=>lines('Photo '+(k+j+1)+(r.photos[k+j]?.caption?' — '+r.photos[k+j].caption:''),pw-14,11));
       const rh=ph+Math.max(...caps.map(a=>a.length*14))+14;
-      if(k===0){ensure(rh+29);head('ACTIVITY PHOTOGRAPHS')}else if(y+rh>B){start();head('ACTIVITY PHOTOGRAPHS (CONTINUED)')}
+      if(k===0){ensure(rh+29);head('ACTIVITY PHOTOGRAPHS')}else if(y+rh+10+sh>B){start();head('ACTIVITY PHOTOGRAPHS (CONTINUED)')}
       for(let j=0;j<2;j++){let x=M+j*(pw+12),p=r.photos[k+j],im=rest[k+j];ctx.strokeStyle='#e5e6e0';ctx.strokeRect(x,y,pw,rh-5);ctx.fillStyle='#f4f4f0';ctx.fillRect(x+5,y+5,pw-10,ph-10);if(im)contain(im,x+5,y+5,pw-10,ph-10);else txt(p?.src?'Image unavailable':'No photo uploaded',x+12,y+65,12,false,soft);caps[j].forEach((s,i)=>txt(s,x+7,y+ph+i*14,11))}
       y+=rh;
     } y+=10;
-    const signLines=lines(r.engineer,R-M-12,13,true);const sh=(signature?96:12)+signLines.length*17+44;ensure(sh);
+    ensure(sh);
     txt('Reported by',M,y,12);y+=18;if(signature){contain(signature,M,y,227,91);y+=96}signLines.forEach(s=>{txt(s,M,y,13,true);y+=17});txt(r.license||'',M,y,12,false,soft);
     // Footers added to all pages once page count is known.
     pages.forEach((p,i)=>{const c=p.getContext('2d');c.fillStyle='#deded6';c.fillRect(M,H-43,R-M,1);c.font='10px Arial,sans-serif';c.fillStyle=soft;c.textBaseline='top';c.textAlign='left';c.fillText('Daily maintenance record only — not a maintenance release.',M,H-35);c.textAlign='right';c.fillText('GLOBAL AVIATION · '+(i+1)+' / '+pages.length,R,H-35)});
