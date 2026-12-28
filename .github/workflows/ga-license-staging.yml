@@ -1,0 +1,21 @@
+name: GA No. License isolated staging test
+on:
+  push:
+    branches: [ga-license-staging-20261228]
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install official Playwright Chromium
+        run: |
+          npm install --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run isolated test (all browser requests mocked)
+        run: node tests/ga-license-ui.cjs
