@@ -111,7 +111,7 @@ document.addEventListener('click',event=>{
 <div class="field"><label for="category">Aircraft category <span class="req">*</span></label><select id="category" required><option value="">Select category</option><option>Helicopter</option><option>Fixed Wing</option></select></div>
 <div class="field"><label for="aircraftType">Aircraft type / model <span class="req">*</span></label><input id="aircraftType" placeholder="e.g. Bell 412EP" required maxlength="100"></div>
 <div class="field"><label for="serial">Aircraft serial number (MSN) <span class="req">*</span></label><input id="serial" placeholder="Manufacturer serial number" required maxlength="100"></div>
-<div class="field"><label for="location">Location / station</label><input id="location" placeholder="e.g. Halim" maxlength="100"></div>
+<div class="field"><label for="location">Location / station</label><input data-ga-airport="true" id="location" placeholder="e.g. Halim" maxlength="100"></div>
 <div class="field half"><label for="engineer">Engineer name <span class="req">*</span></label><input id="engineer" placeholder="Full name" required maxlength="120"></div>
 <div class="field"><label for="license">License / authorization no.</label><input id="license" placeholder="License number" maxlength="80"><small id="licenseHint">Enter the engineer license number.</small></div>
 </div></div>
@@ -344,6 +344,8 @@ window.gaReleaseSafeToReload=(visible)=>{try{return !!(ready&&permitted()&&visib
  void check(true);
 })();
 </script>
+<script src="../Crew-Room/airport-format.js?v=ga-20261228"></script>
+<script type="module" src="../Crew-Room/location-register-sync.js?v=ga-20261228"></script>
 </body>
 </html>
 
